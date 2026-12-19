@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Slovenčina — повторення</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #ebe5fa;
+    --card: #f9f7ff;
+    --border: rgba(124, 92, 214, .16);
+    --text: #2a2340;
+    --hint: #7d7499;
+    --accent: #7c5cd6;
+    --accent-2: #a68bf0;
+    --soft: #e2d9fa;
+    --ok: #2fa86a;
+    --ok-soft: #dcf3e6;
+    --bad: #e05561;
+    --bad-soft: #fbe1e4;
+    --warn: #e0a030;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); }
+  body {
+    margin: 0; padding: 14px 14px 40px; color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  button { font-family: inherit; }
+  .hidden { display: none !important; }
+
+  /* --- hero --- */
+  .hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(140deg, #ffffff 0%, #f1ebff 55%, #e2d6fb 100%);
+    border: 1px solid var(--border); border-radius: 26px; padding: 22px 22px 24px;
+    box-shadow: 0 8px 24px rgba(124, 92, 214, .12);
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -60px; top: -40px; width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(166,139,240,.35), transparent 70%);
+  }
+  .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .12em; color: var(--hint); }
+  .hero h1 { margin: 6px 0 22px; font-size: 26px; }
+  .badge {
+    position: absolute; right: 18px; top: 18px; z-index: 1;
+    border: 1px solid var(--border); background: rgba(255,255,255,.7);
+    border-radius: 999px; padding: 6px 12px; font-size: 13px;
+  }
+  .hero .label { color: var(--hint); font-size: 14px; }
+  .big {
+    font-size: 46px; font-weight: 800; line-height: 1.1;
+    background: linear-gradient(90deg, var(--accent), #c08af0);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .big small { font-size: 20px; font-weight: 600; }
+  .note { color: var(--hint); font-size: 13px; margin: 14px 4px; }
+
+  /* --- tabs --- */
+  .tabs {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 6px;
+    position: sticky; top: 8px; z-index: 5; box-shadow: 0 4px 14px rgba(124, 92, 214, .08);
+  }
+  .tab {
+    border: 0; background: none; border-radius: 14px; padding: 9px 2px 7px;
+    color: var(--hint); font-size: 10.5px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer;
+  }
+  .tab svg { width: 22px; height: 22px; }
+  .tab.on { background: var(--soft); color: var(--accent); font-weight: 600; }
+
+  .section { font-size: 13px; font-weight: 600; letter-spacing: .1em; color: var(--hint); margin: 22px 6px 10px; text-transform: uppercase; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px 18px; margin-bottom: 10px;
+  }
+
+  /* --- learn tab --- */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 5px; }
+  .seg button { border: 0; background: none; padding: 11px; border-radius: 12px; font-size: 15px; color: var(--hint); cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+  .action {
+    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer;
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-bottom: 10px; color: var(--text);
+  }
+  .action .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
+  .action b { display: block; font-size: 16px; }
+  .action span { color: var(--hint); font-size: 13px; }
+  .action:disabled { opacity: .5; }
+
+  /* --- topics --- */
+  .topic { width: 100%; text-align: left; cursor: pointer; color: var(--text); font-size: 16px; }
+  .topic .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .topic .pct { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .topic .sub { color: var(--hint); font-size: 13px; margin-top: 2px; }
+  .progress { height: 7px; background: var(--soft); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .progress div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 4px; }
+
+  /* --- chips / word lists --- */
+  .wordrow { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .wordrow:last-child { border-bottom: 0; }
+  .wordrow b { font-weight: 600; }
+  .wordrow span { color: var(--hint); text-align: right; }
+  .chip { display: inline-block; padding: 3px 9px; border-radius: 9px; font-size: 12px; font-weight: 600; margin-left: 6px; }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); }
+  .chip.bad { background: var(--bad-soft); color: var(--bad); }
+  .search {
+    width: 100%; padding: 13px 16px; border-radius: 16px; border: 1px solid var(--border);
+    background: var(--card); font-size: 16px; color: var(--text); outline: none; margin-bottom: 10px;
+  }
+  .empty { text-align: center; padding: 30px 10px; }
+  .empty .em { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 20px; background: var(--soft); display: grid; place-items: center; font-size: 30px; }
+  .empty b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .empty span { color: var(--hint); font-size: 14px; }
+
+  /* --- stats --- */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px 18px; }
+  .tile .l { color: var(--hint); font-size: 14px; }
+  .tile .v { font-size: 30px; font-weight: 800; margin-top: 6px; }
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 170px; padding: 10px 4px 0; }
+  .chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
+  .chart .b { width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px; min-height: 4px; }
+  .chart .x { font-size: 11px; color: var(--hint); }
+
+  .btn {
+    width: 100%; padding: 15px; border: 0; border-radius: 16px; font-size: 16px; font-weight: 600;
+    background: var(--accent); color: #fff; cursor: pointer; margin-bottom: 10px;
+  }
+  .link { background: none; border: 0; color: var(--accent); font-size: 15px; width: 100%; padding: 12px; cursor: pointer; }
+
+  /* --- quiz --- */
+  .qhead { display: flex; justify-content: space-between; align-items: center; margin: 4px 4px 10px; }
+  .back { border: 0; background: var(--card); border: 1px solid var(--border); width: 42px; height: 42px; border-radius: 14px; font-size: 20px; color: var(--text); cursor: pointer; }
+  .qmeta { color: var(--hint); font-size: 14px; text-align: right; }
+  .qcard { text-align: center; padding: 34px 18px 30px; position: relative; }
+  .star {
+    border: 0; background: none; cursor: pointer; font-size: 22px; line-height: 1; padding: 4px;
+    color: #c4b8e6; flex-shrink: 0;
+  }
+  .star.on { color: #f0b429; }
+  .qcard .star { position: absolute; right: 12px; top: 12px; font-size: 26px; }
+  .wordrow .w { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .wordrow .right { display: flex; align-items: center; gap: 6px; }
+  .del { border: 0; background: var(--bad-soft); color: var(--bad); width: 28px; height: 28px; border-radius: 9px; cursor: pointer; font-size: 14px; }
+  .add-form { display: grid; gap: 8px; }
+  .add-form input {
+    width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--border);
+    background: #fff; font-size: 16px; color: var(--text); outline: none;
+  }
+  .add-form .btn { margin: 4px 0 0; }
+  .msg { font-size: 13px; color: var(--hint); min-height: 18px; text-align: center; }
+  .qword { font-size: 32px; font-weight: 800; word-break: break-word; }
+  .qhint { color: var(--hint); font-size: 14px; margin-top: 8px; }
+  .opts { display: grid; gap: 10px; margin-top: 14px; }
+  .opt {
+    padding: 16px; border-radius: 18px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 17px; cursor: pointer;
+  }
+  .opt.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .opt.bad { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .feedback { text-align: center; min-height: 24px; margin: 16px 0 4px; font-size: 16px; font-weight: 600; }
+  .done { text-align: center; padding: 34px 18px 20px; }
+  .done .em { font-size: 52px; }
+  .done h2 { margin: 10px 0 4px; }
+  .done .sub { color: var(--hint); margin-bottom: 18px; }
+</style>
+</head>
+<body>
+
+<!-- ============ ГОЛОВНИЙ ЕКРАН З ВКЛАДКАМИ ============ -->
+<div id="main">
+  <div class="hero">
+    <div class="badge" id="h-topics"></div>
+    <div class="eyebrow">✦ SLOVENČINA</div>
+    <h1>Мої слова</h1>
+    <div class="label">Вивчено слів</div>
+    <div class="big" id="h-learned">0 <small>/ 0</small></div>
+  </div>
+  <div class="note" id="h-note"></div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="learn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>Вчити</button>
+    <button class="tab" data-tab="topics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Теми</button>
+    <button class="tab" data-tab="saved">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Обране</button>
+    <button class="tab" data-tab="mistakes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg>Помилки</button>
+    <button class="tab" data-tab="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg>Статистика</button>
+    <button class="tab" data-tab="dict">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"/><path d="M12 6v13"/></svg>Словник</button>
+  </div>
+
+  <!-- Вчити -->
+  <div id="tab-learn">
+    <div class="section">Напрямок</div>
+    <div class="seg">
+      <button id="dir-sk">SK → UA</button>
+      <button id="dir-ua">UA → SK</button>
+    </div>
+    <div class="section">Тренування</div>
+    <button class="action" id="go-new">
+      <div class="ic" style="background:#e9e1fd">✨</div>
+      <div><b>Нові та невивчені слова</b><span id="go-new-sub"></span></div>
+    </button>
+    <button class="action" id="go-saved">
+      <div class="ic" style="background:#fdf1d6">⭐</div>
+      <div><b>Обрані слова</b><span id="go-saved-sub"></span></div>
+    </button>
+    <button class="action" id="go-review">
+      <div class="ic" style="background:var(--bad-soft)">🔁</div>
+      <div><b>Повторити помилки</b><span id="go-review-sub"></span></div>
+    </button>
+    <button class="action" id="go-all">
+      <div class="ic" style="background:var(--ok-soft)">🎲</div>
+      <div><b>Усі слова вперемішку</b><span>Раунд із 15 випадкових слів</span></div>
+    </button>
+  </div>
+
+  <!-- Теми -->
+  <div id="tab-topics" class="hidden">
+    <div class="section">Теми і прогрес</div>
+    <div id="topic-list"></div>
+  </div>
+
+  <!-- Обране -->
+  <div id="tab-saved" class="hidden">
+    <div class="section">Додати своє слово</div>
+    <div class="card add-form">
+      <input id="add-sk" placeholder="Словацькою, напр. kniha" autocomplete="off">
+      <input id="add-ua" placeholder="Переклад, напр. книга" autocomplete="off">
+      <button class="btn" id="add-btn">＋ Додати в обране</button>
+      <div class="msg" id="add-msg"></div>
+    </div>
+    <div class="section">Мої обрані слова</div>
+    <div id="saved-box"></div>
+  </div>
+
+  <!-- Помилки -->
+  <div id="tab-mistakes" class="hidden">
+    <div class="section">Слова з помилками</div>
+    <div id="mist-box"></div>
+  </div>
+
+  <!-- Статистика -->
+  <div id="tab-stats" class="hidden">
+    <div class="section">Підсумок</div>
+    <div class="tiles">
+      <div class="tile"><div class="l">Відповідей</div><div class="v" id="s-total">0</div></div>
+      <div class="tile"><div class="l">Точність</div><div class="v" id="s-pct" style="color:var(--accent)">—</div></div>
+      <div class="tile"><div class="l">Вивчено</div><div class="v" id="s-learned" style="color:var(--ok)">0</div></div>
+      <div class="tile"><div class="l">Помилок зараз</div><div class="v" id="s-mist" style="color:var(--bad)">0</div></div>
+    </div>
+    <div class="section">Відповіді за останні 7 днів</div>
+    <div class="card"><div class="chart" id="s-chart"></div></div>
+    <button class="link" id="reset-btn">Скинути прогрес</button>
+  </div>
+
+  <!-- Словник -->
+  <div id="tab-dict" class="hidden">
+    <div class="section">Усі слова</div>
+    <input class="search" id="dict-q" placeholder="Пошук словацькою або українською…">
+    <div class="card" id="dict-list"></div>
+  </div>
+</div>
+
+<!-- ============ ТРЕНУВАННЯ ============ -->
+<div id="quiz" class="hidden">
+  <div class="qhead">
+    <button class="back" id="q-back">‹</button>
+    <div class="qmeta"><div id="q-topic"></div><div id="q-count"></div></div>
+  </div>
+  <div class="progress" style="margin:0 4px 14px"><div id="q-bar" style="width:0"></div></div>
+  <div class="card qcard">
+    <button class="star" id="q-star" title="Додати в обране">☆</button>
+    <div class="qword" id="q-word"></div>
+    <div class="qhint" id="q-hint"></div>
+  </div>
+  <div class="opts" id="q-opts"></div>
+  <div class="feedback" id="q-feedback"></div>
+</div>
+
+<!-- ============ РЕЗУЛЬТАТ ============ -->
+<div id="done" class="hidden">
+  <div class="card done">
+    <div class="em" id="d-emoji">🎉</div>
+    <h2 id="d-title">Готово!</h2>
+    <div class="sub" id="d-text"></div>
+    <button class="btn" id="d-again">Ще раз</button>
+    <button class="btn" id="d-review" style="background:var(--bad)">🔁 Повторити помилки</button>
+    <button class="link" id="d-home">На головну</button>
+  </div>
+</div>
+
+<script>
+const TOPICS = [{"name": "Дієслова", "words": [["mať", "мати"], ["hľadať", "шукати"], ["čítať", "читати"], ["umývať sa", "вмиватися"], ["poznať", "знати (когось)"], ["hrať sa", "гратися"], ["plávať", "плавати"], ["robiť", "робити"], ["učiť sa", "вчитися"], ["učiť", "вчити (когось)"], ["variť", "варити"], ["ľúbiť", "любити (людину)"], ["mailovať", "переписуватися імейлом"], ["maľovať", "малювати фарбами"], ["kresliť", "малювати олівцем"], ["mysliť na", "думати про"], ["starať sa", "піклуватися"], ["zaujímať sa", "цікавитися"], ["ďakovať", "дякувати"], ["hodiť", "кинути"], ["chodiť", "ходити"], ["žiť", "жити"], ["tancovať", "танцювати"], ["tankovať", "заправляти машину"], ["vysávať", "пилососити"], ["obliekať", "одягати"], ["obliecť", "одягнути"], ["obliecť sa", "вдягнутися"]]}, {"name": "Фрази та корисні слова", "words": [["kedy", "коли"], ["za koľko", "за скільки (часу)"], ["o koľko", "через скільки / на скільки"], ["dnes", "сьогодні"], ["nefunguje", "не працює"], ["dôležité", "важливо"], ["naozaj", "справді"], ["sem", "сюди"], ["vonia", "пахне"], ["ako sa voláš", "як тебе звати"], ["volám sa", "мене звати"], ["teší ma", "приємно познайомитися"], ["odkiaľ ste", "звідки ви"], ["odkiaľ si", "звідки ти"], ["samozrejme", "звичайно"], ["pretože", "тому що"], ["lebo", "бо"], ["preto", "тому"], ["že", "що (сполучник)"], ["toto", "це (дуже близько)"], ["to", "це (середня відстань)"], ["tamto", "те (дуже далеко)"], ["oproti", "навпроти (статично)"], ["naproti", "навпроти (у русі)"]]}, {"name": "Напрямки", "words": [["vľavo", "ліворуч"], ["vpravo", "праворуч"], ["vpredu", "спереду"], ["vzadu", "ззаду"], ["v strede", "посередині"], ["dole", "внизу"], ["hore", "вгорі"]]}, {"name": "Різне", "words": [["potraviny", "продукти"], ["oslava", "свято"], ["telka", "телевізор"], ["známi", "знайомі"], ["výlet", "поїздка, вилазка"], ["balík", "посилка"], ["víkend", "вихідні"], ["internát", "гуртожиток"], ["izba", "кімната"], ["pekná", "гарна"], ["moderná", "сучасна"], ["vrátnica", "вахта (у гуртожитку)"], ["inzerát", "оголошення"], ["spolubývajúca", "співмешканка"], ["cukor", "цукор"], ["čaj", "чай"], ["dvere", "двері"], ["schôdza", "збори, зустріч"], ["slnko", "сонце"], ["ľad", "лід"], ["pohár", "склянка"], ["výťah", "ліфт"], ["taxík", "таксі"], ["zmrzlina", "морозиво"], ["ľavica", "ліва рука"], ["dieťa", "дитина"], ["hodiny", "годинник (настінний)"], ["hodinky", "годинник (наручний)"], ["okuliare", "окуляри"], ["noviny", "газета"], ["raňajky", "сніданок"], ["prázdniny", "канікули"], ["ústa", "рот"], ["Vianoce", "Різдво"]]}, {"name": "Місто", "words": [["divadlo", "театр"], ["ambasáda", "посольство"], ["kostol", "храм, костел"], ["pošta", "пошта"], ["reštaurácia", "ресторан"], ["nemocnica", "лікарня"], ["socha", "статуя"], ["obchodný dom", "торговий центр"], ["lavička", "лавочка"], ["fontána", "фонтан"], ["námestie", "площа"], ["drevený", "дерев'яний"], ["strom", "дерево"]]}, {"name": "Професії", "words": [["podnikateľ", "підприємець"], ["čašník", "офіціант"], ["hudobník", "музикант"], ["novinár", "журналіст"], ["kaderník", "перукар"], ["spevák", "співак"], ["dôchodca", "пенсіонер"]]}, {"name": "Кімнати", "words": [["obývacia izba", "вітальня"], ["spálňa", "спальня"], ["detská izba", "дитяча кімната"], ["kuchyňa", "кухня"], ["jedáleň", "їдальня"], ["chodba", "коридор"], ["kúpeľňa", "ванна кімната"], ["záchod", "туалет"], ["komora", "комора"], ["balkón", "балкон"], ["terasa", "тераса"]]}, {"name": "Меблі та речі вдома", "words": [["posteľ", "ліжко"], ["matrac", "матрац"], ["vankúš", "подушка"], ["paplón", "ковдра"], ["deka", "плед"], ["posteľná bielizeň", "постільна білизна"], ["nočný stolík", "тумбочка біля ліжка"], ["písací stôl", "письмовий стіл"], ["stolička", "стілець"], ["kancelárske kreslo", "офісне крісло"], ["polica", "полиця"], ["stolná lampa", "настільна лампа"], ["zásuvka", "розетка"], ["skriňa", "шафа для одягу"], ["komoda", "комод"], ["vešiak", "вішалка"], ["okno", "вікно"], ["parapet", "підвіконня"], ["záves", "щільна штора"], ["záclona", "тюль"], ["podlaha", "підлога"], ["koberec", "килим"]]}, {"name": "Кухня, ванна, побутова техніка", "words": [["chladnička", "холодильник"], ["mraznička", "морозильна камера"], ["sporák", "кухонна плита"], ["rúra na pečenie", "духовка"], ["mikrovlnná rúra", "мікрохвильовка"], ["umývačka riadu", "посудомийна машина"], ["rýchlovarná kanvica", "електрочайник"], ["kávovar", "кавоварка"], ["hriankovač", "тостер"], ["kuchynská linka", "кухонний гарнітур"], ["kuchynská skrinka", "навісна шафка"], ["pracovná doska", "стільниця"], ["odpadkový kôš", "відро для сміття"], ["jedálenský stôl", "обідній стіл"], ["umývadlo", "умивальник"], ["vaňa", "ванна"], ["sprcha", "душ"], ["zrkadlo", "дзеркало"], ["vodovodný kohútik", "кран"], ["batéria", "змішувач"], ["držiak na uteráky", "тримач для рушників"], ["uterák", "рушник"], ["osuška", "великий банний рушник"], ["pračka", "пральна машина"], ["sušička", "сушильна машина"], ["sušiak na bielizeň", "сушарка для білизни"], ["vysávač", "пилосос"], ["žehlička", "праска"], ["žehliaca doska", "прасувальна дошка"], ["mop a vedro", "швабра і відро"], ["fén", "фен"], ["počítač", "комп'ютер"], ["notebook", "ноутбук"], ["tlačiareň", "принтер"], ["kopírka", "ксерокс"], ["skener", "сканер"], ["kancelársky stôl", "робочий стіл"], ["vytlačiť dokument", "роздрукувати документ"], ["okopírovať materiály", "скопіювати матеріали"], ["skenovať pas", "відсканувати паспорт"]]}, {"name": "Прикметники", "words": [["dobrý", "добрий, хороший"], ["zlý", "поганий, злий"], ["pekný", "гарний"], ["škaredý", "негарний"], ["múdry", "розумний"], ["hlúpy", "дурний"], ["veselý", "веселий"], ["smutný", "сумний"], ["čistý", "чистий"], ["špinavý", "брудний"], ["veľký", "великий"], ["malý", "маленький"], ["vysoký", "високий"], ["nízky", "низький"], ["široký", "широкий"], ["úzky", "вузький"], ["hrubý", "товстий, грубий"], ["tenký", "тонкий"], ["dlhý", "довгий"], ["krátky", "короткий"], ["tučný", "гладкий (про людину)"], ["chudý", "худий"], ["silný", "сильний"], ["slabý", "слабкий"], ["mladý", "молодий"], ["starý", "старий"], ["zdravý", "здоровий"], ["chorý", "хворий"], ["živý", "живий"], ["mŕtvy", "мертвий"], ["rýchly", "швидкий"], ["pomalý", "повільний"], ["ľahký", "легкий"], ["ťažký", "важкий"], ["teplý", "теплий"], ["studený", "холодний"], ["horúci", "гарячий"], ["ľadový", "крижаний"], ["mäkký", "м'який"], ["tvrdý", "твердий"], ["zapnutý", "увімкнений"], ["vypnutý", "вимкнений"], ["nabitý", "заряджений"], ["vybitý", "розряджений"], ["pokazený", "зламаний"], ["opravený", "відремонтований"], ["mokrý", "мокрий"], ["suchý", "сухий"], ["otvorený", "відчинений"], ["zatvorený", "зачинений"], ["drahý", "дорогий"], ["lacný", "дешевий"], ["bohatý", "багатий"], ["chudobný", "бідний"], ["voľný", "вільний"], ["obsadený", "зайнятий"], ["vlastný", "власний"], ["prenajatý", "орендований"], ["moderný", "сучасний"], ["staromódny", "старомодний"], ["čerstvý", "свіжий"], ["sladký", "солодкий"], ["horký", "гіркий"], ["slaný", "солоний"], ["neslaný", "несолоний"], ["kyslý", "кислий"], ["chutný", "смачний"], ["nechutný", "несмачний"], ["nový", "новий"], ["skorý", "ранній"], ["neskorý", "пізній"], ["jednoduchý", "простий"], ["zložitý", "складний"], ["pracovitý", "працьовитий"], ["lenivý", "лінивий"], ["pokojný", "спокійний"], ["tichý", "тихий"], ["hlučný", "гучний"], ["nervózny", "нервовий"], ["blízky", "близький"], ["ďaleký", "далекий"], ["hlboký", "глибокий"], ["plytký", "мілкий"], ["plný", "повний"], ["prázdny", "порожній"], ["ostrý", "гострий"], ["tupý", "тупий"], ["rovný", "прямий, рівний"], ["krivý", "кривий"], ["biely", "білий"], ["čierny", "чорний"], ["svetlý", "світлий"], ["tmavý", "темний"], ["bezpečný", "безпечний"], ["nebezpečný", "небезпечний"], ["dôležitý", "важливий"], ["zbytočný", "зайвий, непотрібний"], ["pravdivý", "правдивий"], ["falošný", "фальшивий"]]}, {"name": "Кольори", "words": [["farba", "колір"], ["biela", "біла"], ["červená", "червона"], ["čierna", "чорна"], ["fialová", "фіолетова"], ["hnedá", "коричнева"], ["modrá", "синя"], ["oranžová", "помаранчева"], ["ružová", "рожева"], ["sivá", "сіра"], ["zelená", "зелена"], ["žltá", "жовта"]]}, {"name": "Торговий центр і магазини", "words": [["nákupné centrum", "ТРЦ"], ["hlavný vchod", "головний вхід"], ["zadný vchod", "задній вхід"], ["prízemie", "перший (нульовий) поверх"], ["poschodie", "поверх"], ["pasáž", "торгова галерея"], ["lekáreň", "аптека"], ["pekáreň", "пекарня"], ["kaviareň", "кав'ярня"], ["cukráreň", "кондитерська"], ["kníhkupectvo", "книгарня"], ["papiernictvo", "канцтовари"], ["kvetinárstvo", "квітковий магазин"], ["mäsiarstvo", "м'ясна лавка"], ["odevy", "одяг (відділ)"], ["toalety", "вбиральні"], ["trafika", "кіоск (газети, тютюн)"]]}, {"name": "Одяг", "words": [["kabát", "пальто"], ["bunda", "куртка"], ["sako", "піджак"], ["oblek", "чоловічий костюм"], ["kostým", "жіночий костюм"], ["košeľa", "сорочка"], ["blúzka", "блузка"], ["tričko", "футболка"], ["sveter", "светр"], ["pulóver", "пуловер"], ["spodná bielizeň", "спідня білизна"], ["tielko", "майка"], ["podprsenka", "бюстгальтер"], ["boxerky", "труси (чоловічі)"], ["pančuchy", "панчохи"], ["pančucháče", "колготки"], ["pyžamo", "піжама"], ["župan", "халат"], ["ponožky", "шкарпетки"], ["plavky", "купальник, плавки"], ["tepláky", "спортивні штани"], ["nohavice", "штани"], ["kraťasy", "шорти"], ["šaty", "сукня"], ["sukňa", "спідниця"], ["šiltovka", "кепка"], ["vrecko", "кишеня"], ["golier", "комір"], ["gombík", "ґудзик"], ["manžetové gombíky", "запонки"], ["zips", "блискавка (застібка)"], ["opasok", "ремінь"], ["traky", "підтяжки"], ["motýlik", "краватка-метелик"], ["kravata", "краватка"], ["šál", "шарф"]]}, {"name": "Взуття", "words": [["topánky", "туфлі, черевики"], ["tenisky", "кросівки"], ["čižmy", "чоботи"], ["lodičky", "туфлі-човники"], ["sandále", "сандалі"], ["papuče", "капці"], ["gumáky", "гумові чоботи"], ["žabky", "шльопанці"], ["lyžiarky", "лижні черевики"], ["šnúrky", "шнурки"], ["podpätok", "каблук"], ["podrážka", "підошва"], ["stielka", "устілка"], ["obuvák", "ріжок для взуття"], ["krém na topánky", "крем для взуття"], ["impregnácia", "водовідштовхувальний спрей"]]}, {"name": "Електроніка", "words": [["optická myš", "мишка"], ["klávesnica", "клавіатура"], ["mobilný telefón", "мобільний телефон"], ["nabíjačka", "зарядка"], ["slúchadlá", "навушники"], ["powerbanka", "павербанк"], ["cédečko", "компакт-диск"], ["zástrčka", "штекер, вилка"], ["žiarovka", "лампочка"], ["baterka", "батарейка, ліхтарик"], ["predlžovačka", "подовжувач"]]}, {"name": "Гігієна і побутова хімія", "words": [["mydlo", "мило"], ["sprchovací gél", "гель для душу"], ["tekuté mydlo", "рідке мило"], ["šampón", "шампунь"], ["kondicionér", "бальзам для волосся"], ["hrebeň", "гребінець"], ["krém", "крем"], ["dezodorant", "дезодорант"], ["holiaci strojček", "бритва"], ["zubná pasta", "зубна паста"], ["zubná kefka", "зубна щітка"], ["zubná niť", "зубна нитка"], ["ústna voda", "ополіскувач для рота"], ["toaletný papier", "туалетний папір"], ["vreckovka", "паперова хустинка"], ["servítka", "серветка"], ["balzam na pery", "гігієнічна помада"], ["prací prášok", "пральний порошок"], ["prací gél", "гель для прання"], ["aviváž", "кондиціонер для білизни"], ["saponát", "засіб для посуду"], ["špongia", "губка"], ["čistiaci prostriedok", "мийний засіб"], ["vrecia na odpadky", "мішки для сміття"]]}, {"name": "Аптека", "words": [["lieky", "ліки"], ["sirup", "сироп"], ["masť", "мазь"], ["tabletka", "таблетка"], ["kvapky", "краплі"], ["vitamíny", "вітаміни"], ["lekárnička", "аптечка"], ["náplasť", "пластир"], ["obväz", "бинт"], ["teplomer", "термометр"], ["obklad", "компрес"]]}, {"name": "Канцелярія і книги", "words": [["pero", "ручка"], ["ceruzka", "простий олівець"], ["farbičky", "кольорові олівці"], ["zvýrazňovač", "текстовидільник"], ["zošit", "зошит"], ["diár", "щоденник, планер"], ["kalendár", "календар"], ["pravítko", "лінійка"], ["kružidlo", "циркуль"], ["nožnice", "ножиці"], ["kancelárska spinka", "скріпка"], ["zošívačka", "степлер"], ["lepiaca páska", "скотч"], ["šanón", "папка-реєстратор"], ["kniha", "книга"], ["slovník", "словник"], ["učebnica", "підручник"], ["rozprávka", "казка"], ["detektívka", "детектив"], ["záložka do knihy", "закладка"]]}, {"name": "Квіти та кіоск", "words": [["kvet", "квітка"], ["kytica", "букет"], ["ruža", "троянда"], ["kvetináč", "вазон"], ["črepník", "горщик для квітів"], ["krhla", "лійка"], ["izbová rastlina", "кімнатна рослина"], ["časopis", "журнал"], ["cestovný lístok", "проїзний квиток"], ["poštová známka", "поштова марка"], ["cigarety", "сигарети"], ["zapaľovač", "запальничка"], ["zápalky", "сірники"], ["stierací žreb", "скретч-лотерея"]]}, {"name": "Хліб і випічка", "words": [["chlieb", "хліб"], ["žemľa", "булочка"], ["bageta", "багет"], ["pletenka", "плетена булочка"], ["pečivo", "випічка"], ["vianočka", "різдвяна плетена булка"], ["bábovka", "кекс-бабовка"], ["štrúdľa", "штрудель"], ["šiška", "пончик"], ["pagáč", "коржик зі шкварками"], ["strúhanka", "панірувальні сухарі"], ["droždie", "дріжджі"], ["kvások", "закваска"]]}, {"name": "М'ясо та молочне", "words": [["šunka", "шинка"], ["saláma", "салямі"], ["párky", "сосиски"], ["klobása", "ковбаса"], ["slanina", "сало, бекон"], ["tlačenka", "сальтисон"], ["paštéta", "паштет"], ["mleté mäso", "фарш"], ["kyslá smotana", "сметана"], ["smotana na šľahanie", "вершки для збивання"], ["mlieko", "молоко"], ["vajce", "яйце"], ["bryndza", "бринза"], ["maslo", "вершкове масло"], ["tvaroh", "кисломолочний сир"], ["korbáčiky", "сирні косички"]]}, {"name": "Фрукти, овочі, напої", "words": [["ovocie", "фрукти"], ["červený melón", "кавун"], ["žltý melón", "диня"], ["jablko", "яблуко"], ["citrón", "лимон"], ["jahoda", "полуниця"], ["čučoriedka", "чорниця"], ["lesné plody", "лісові ягоди"], ["bobule", "ягоди"], ["zelenina", "овочі"], ["zemiak", "картопля"], ["paradajka", "помідор"], ["paprika", "перець"], ["mrkva", "морква"], ["minerálka", "мінеральна вода"], ["džús", "сік (пакетований)"], ["mušt", "свіжовичавлений сік"], ["kofola", "кофола"], ["pivo", "пиво"], ["víno", "вино"], ["burčiak", "молоде вино"], ["slivovica", "сливовиця"], ["perlivá", "газована"], ["jemne perlivá", "слабогазована"], ["neperlivá", "негазована"]]}];
+const ROUND = 15;        // слів в одному раунді
+const LEARNED_AT = 2;    // скільки правильних відповідей поспіль — і слово вивчене
+
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor("#ebe5fa"); tg.setBackgroundColor("#ebe5fa"); } catch (e) {}
+}
+const haptic = (t) => { try { tg.HapticFeedback.notificationOccurred(t); } catch (e) {} };
+
+// ---------- прогрес ----------
+// streak[sk] — правильних відповідей поспіль; mistakes — слова для повторення; days — відповіді по днях
+// saved — обрані слова; custom — власні слова користувача [[sk, ua], ...]
+const KEY = "slovak-progress-v2";
+const fresh = () => ({ right: 0, total: 0, mistakes: [], streak: {}, days: {}, dir: "sk", saved: [], custom: [] });
+let state = fresh();
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+// ---------- слова ----------
+const CUSTOM_TOPIC = TOPICS.length;  // власні слова — окрема тема «Мої слова»
+let WORDS = [];
+function buildWords() {
+  WORDS = [];
+  TOPICS.forEach((t, ti) => t.words.forEach(([sk, ua]) => WORDS.push({ sk, ua, topic: ti })));
+  state.custom.forEach(([sk, ua]) => WORDS.push({ sk, ua, topic: CUSTOM_TOPIC, custom: true }));
+}
+buildWords();
+const allTopics = () => state.custom.length ? TOPICS.concat([{ name: "Мої слова" }]) : TOPICS;
+const isSaved = (w) => state.saved.includes(w.sk);
+const savedWords = () => WORDS.filter(isSaved);
+function toggleSaved(w) {
+  state.saved = isSaved(w) ? state.saved.filter(s => s !== w.sk) : state.saved.concat([w.sk]);
+  save();
+  try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {}
+  return isSaved(w);
+}
+function starBtn(w) {
+  const b = document.createElement("button");
+  b.className = "star" + (isSaved(w) ? " on" : "");
+  b.textContent = isSaved(w) ? "★" : "☆";
+  b.onclick = (e) => { e.stopPropagation(); const on = toggleSaved(w); b.className = "star" + (on ? " on" : ""); b.textContent = on ? "★" : "☆"; render(); };
+  return b;
+}
+// рядок «слово — переклад» із зірочкою
+function wordRow(w, extra) {
+  const row = document.createElement("div");
+  row.className = "wordrow";
+  const left = document.createElement("div");
+  left.className = "w";
+  left.appendChild(starBtn(w));
+  const b = document.createElement("b");
+  b.textContent = w.sk;
+  left.appendChild(b);
+  if (extra) left.insertAdjacentHTML("beforeend", extra);
+  const right = document.createElement("div");
+  right.className = "right";
+  const s = document.createElement("span");
+  s.textContent = w.ua;
+  right.appendChild(s);
+  row.append(left, right);
+  return row;
+}
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const isLearned = (w) => (state.streak[w.sk] || 0) >= LEARNED_AT && !state.mistakes.includes(w.sk);
+const mistakeWords = () => WORDS.filter(w => state.mistakes.includes(w.sk));
+const today = () => new Date().toISOString().slice(0, 10);
+
+// ---------- екрани та вкладки ----------
+let currentTab = "learn";
+function show(id) {
+  ["main", "quiz", "done"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  if (tg) { id === "main" ? tg.BackButton.hide() : tg.BackButton.show(); }
+  window.scrollTo(0, 0);
+}
+function openTab(name) {
+  currentTab = name;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === name));
+  ["learn", "topics", "saved", "mistakes", "stats", "dict"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
+  render();
+  try { tg.HapticFeedback.selectionChanged(); } catch (e) {}
+}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => openTab(t.dataset.tab));
+
+// ---------- відмальовування ----------
+function render() {
+  const learned = WORDS.filter(isLearned).length;
+  const mist = mistakeWords();
+  $("h-topics").textContent = allTopics().length + " тем";
+  $("h-learned").innerHTML = `${learned} <small>/ ${WORDS.length}</small>`;
+  $("h-note").textContent = state.total
+    ? `Точність: ${Math.round(state.right / state.total * 100)}% · відповідей усього: ${state.total}`
+    : "Почніть тренування, щоб побачити прогрес";
+
+  // Вчити
+  $("dir-sk").classList.toggle("on", state.dir === "sk");
+  $("dir-ua").classList.toggle("on", state.dir === "ua");
+  const notLearned = WORDS.length - learned;
+  $("go-new-sub").textContent = notLearned ? `Залишилось ${notLearned} слів` : "Усі слова вивчені 🎉";
+  $("go-new").disabled = !notLearned;
+  $("go-review-sub").textContent = mist.length ? `${mist.length} слів чекають` : "Помилок немає";
+  $("go-review").disabled = !mist.length;
+  const sv = savedWords().length;
+  $("go-saved-sub").textContent = sv ? `${sv} слів в обраному` : "Позначайте слова зірочкою ☆";
+  $("go-saved").disabled = !sv;
+
+  if (currentTab === "topics") renderTopics();
+  if (currentTab === "saved") renderSaved();
+  if (currentTab === "mistakes") renderMistakes(mist);
+  if (currentTab === "stats") renderStats(learned, mist.length);
+  if (currentTab === "dict") renderDict();
+}
+
+function renderTopics() {
+  const box = $("topic-list");
+  box.innerHTML = "";
+  allTopics().forEach((t, ti) => {
+    const words = WORDS.filter(w => w.topic === ti);
+    if (!words.length) return;
+    const l = words.filter(isLearned).length;
+    const m = words.filter(w => state.mistakes.includes(w.sk)).length;
+    const pct = Math.round(l / words.length * 100);
+    const b = document.createElement("button");
+    b.className = "card topic";
+    b.innerHTML = `<div class="top"><div>${esc(t.name)}</div><div class="pct">${pct}%</div></div>
+      <div class="sub">вивчено ${l} з ${words.length}${m ? `<span class="chip bad">${m} помил.</span>` : ""}</div>
+      <div class="progress"><div style="width:${pct}%"></div></div>`;
+    b.onclick = () => startRound(t.name, words);
+    box.appendChild(b);
+  });
+}
+
+function renderMistakes(mist) {
+  const box = $("mist-box");
+  if (!mist.length) {
+    box.innerHTML = `<div class="card empty"><div class="em">🌸</div><b>Помилок немає</b><span>Слова, у яких ви помилитеся, з'являться тут.</span></div>`;
+    return;
+  }
+  box.innerHTML = `<button class="btn" id="mist-go">🔁 Повторити ${mist.length} слів</button><div class="card" id="mist-list"></div>`;
+  mist.forEach(w => $("mist-list").appendChild(wordRow(w)));
+  $("mist-go").onclick = () => startRound("Помилки", mist, true);
+}
+
+function renderSaved() {
+  const box = $("saved-box");
+  const list = savedWords();
+  if (!list.length) {
+    box.innerHTML = `<div class="card empty"><div class="em">⭐</div><b>Тут поки порожньо</b><span>Натискайте ☆ біля слова у Словнику чи під час тренування, або додайте своє слово вище.</span></div>`;
+    return;
+  }
+  box.innerHTML = `<button class="btn" id="saved-go">⭐ Тренувати обране (${list.length})</button><div class="card" id="saved-list"></div>`;
+  list.forEach(w => {
+    const row = wordRow(w, w.custom ? `<span class="chip ok">моє</span>` : "");
+    if (w.custom) {
+      const d = document.createElement("button");
+      d.className = "del"; d.textContent = "✕"; d.title = "Видалити слово";
+      d.onclick = () => {
+        const msg = `Видалити слово «${w.sk}»?`;
+        const doDel = () => {
+          state.custom = state.custom.filter(([sk]) => sk !== w.sk);
+          state.saved = state.saved.filter(s => s !== w.sk);
+          state.mistakes = state.mistakes.filter(s => s !== w.sk);
+          save(); buildWords(); render();
+        };
+        if (tg && tg.showConfirm) tg.showConfirm(msg, ok => ok && doDel()); else if (confirm(msg)) doDel();
+      };
+      row.querySelector(".right").appendChild(d);
+    }
+    $("saved-list").appendChild(row);
+  });
+  $("saved-go").onclick = () => startRound("Обране", list);
+}
+
+$("add-btn").onclick = () => {
+  const sk = $("add-sk").value.trim(), ua = $("add-ua").value.trim();
+  const msg = $("add-msg");
+  if (!sk || !ua) { msg.textContent = "Заповніть обидва поля"; return; }
+  const existing = WORDS.find(w => w.sk.toLowerCase() === sk.toLowerCase());
+  if (existing) {
+    if (!isSaved(existing)) state.saved.push(existing.sk);
+    msg.textContent = `«${existing.sk}» вже є у словнику — додано в обране`;
+  } else {
+    state.custom.push([sk, ua]);
+    state.saved.push(sk);
+    buildWords();
+    msg.textContent = `Додано: ${sk} — ${ua}`;
+  }
+  save();
+  $("add-sk").value = ""; $("add-ua").value = "";
+  haptic("success");
+  render();
+};
+
+function renderStats(learned, mistCount) {
+  $("s-total").textContent = state.total;
+  $("s-pct").textContent = state.total ? Math.round(state.right / state.total * 100) + "%" : "—";
+  $("s-learned").textContent = learned;
+  $("s-mist").textContent = mistCount;
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    days.push({ label: ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"][d.getDay()], n: state.days[key] || 0 });
+  }
+  const max = Math.max(1, ...days.map(d => d.n));
+  const colors = ["#c9b8f5", "#b9a3f2", "#a68bf0", "#9877e8", "#8a67df", "#7c5cd6", "#6c4cc6"];
+  $("s-chart").innerHTML = days.map((d, i) => `<div class="col">
+      <div class="x">${d.n || ""}</div>
+      <div class="b" style="height:${d.n / max * 120}px;background:${colors[i]}"></div>
+      <div class="x">${d.label}</div></div>`).join("");
+}
+
+function renderDict() {
+  const q = $("dict-q").value.trim().toLowerCase();
+  const list = WORDS.filter(w => !q || w.sk.toLowerCase().includes(q) || w.ua.toLowerCase().includes(q));
+  const box = $("dict-list");
+  if (!list.length) { box.innerHTML = `<div class="empty"><span>Нічого не знайдено</span></div>`; return; }
+  box.innerHTML = "";
+  list.slice(0, 200).forEach(w => {
+    const chip = state.mistakes.includes(w.sk) ? `<span class="chip bad">✗</span>` : isLearned(w) ? `<span class="chip ok">✓</span>` : "";
+    box.appendChild(wordRow(w, chip));
+  });
+}
+$("dict-q").oninput = renderDict;
+
+// ---------- кнопки вкладки «Вчити» ----------
+$("dir-sk").onclick = () => { state.dir = "sk"; save(); render(); };
+$("dir-ua").onclick = () => { state.dir = "ua"; save(); render(); };
+$("go-new").onclick = () => startRound("Нові слова", WORDS.filter(w => !isLearned(w)));
+$("go-review").onclick = () => startRound("Помилки", mistakeWords(), true);
+$("go-saved").onclick = () => startRound("Обране", savedWords());
+$("go-all").onclick = () => startRound("Усі слова", WORDS);
+$("reset-btn").onclick = () => {
+  // обрані та власні слова при скиданні зберігаються
+  const doReset = () => { state = Object.assign(fresh(), { dir: state.dir, saved: state.saved, custom: state.custom }); save(); render(); };
+  const msg = "Скинути статистику і список помилок? Обрані слова залишаться.";
+  if (tg && tg.showConfirm) tg.showConfirm(msg, ok => ok && doReset());
+  else if (confirm(msg)) doReset();
+};
+
+// ---------- раунд ----------
+let round = null;
+
+function startRound(name, pool, isReview = false) {
+  if (!pool.length) return;
+  round = { name, pool, isReview, queue: shuffle(pool).slice(0, ROUND), i: 0, right: 0, wrong: 0 };
+  $("q-topic").textContent = name;
+  show("quiz");
+  nextQuestion();
+}
+
+function nextQuestion() {
+  if (round.i >= round.queue.length) return finishRound();
+  const w = round.queue[round.i];
+  const q = state.dir === "sk" ? "sk" : "ua";
+  const a = state.dir === "sk" ? "ua" : "sk";
+
+  const same = shuffle(WORDS.filter(x => x.topic === w.topic));
+  const other = shuffle(WORDS.filter(x => x.topic !== w.topic));
+  const seen = new Set([w[a]]);
+  const opts = [w];
+  for (const x of same.concat(other)) {
+    if (opts.length === 4) break;
+    if (!seen.has(x[a])) { seen.add(x[a]); opts.push(x); }
+  }
+
+  $("q-count").textContent = `${round.i + 1} / ${round.queue.length}`;
+  $("q-bar").style.width = (round.i / round.queue.length * 100) + "%";
+  $("q-word").textContent = w[q];
+  const star = $("q-star");
+  const paint = () => { star.className = "star" + (isSaved(w) ? " on" : ""); star.textContent = isSaved(w) ? "★" : "☆"; };
+  paint();
+  star.onclick = () => { toggleSaved(w); paint(); };
+  $("q-hint").textContent = state.dir === "sk" ? "Оберіть переклад українською" : "Оберіть слово словацькою";
+  $("q-feedback").textContent = "";
+
+  const box = $("q-opts");
+  box.innerHTML = "";
+  shuffle(opts).forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = o[a];
+    b.onclick = () => answer(w, o, a, b);
+    box.appendChild(b);
+  });
+}
+
+function answer(w, chosen, a, btn) {
+  const buttons = [...document.querySelectorAll(".opt")];
+  if (buttons.some(b => b.disabled)) return;
+  buttons.forEach(b => b.disabled = true);
+  const ok = chosen[a] === w[a];
+  state.total++;
+  state.days[today()] = (state.days[today()] || 0) + 1;
+
+  if (ok) {
+    state.right++; round.right++;
+    state.streak[w.sk] = (state.streak[w.sk] || 0) + 1;
+    btn.classList.add("ok");
+    $("q-feedback").style.color = "var(--ok)";
+    $("q-feedback").textContent = "✅ Správne!";
+    if (round.isReview) state.mistakes = state.mistakes.filter(s => s !== w.sk);
+    haptic("success");
+  } else {
+    round.wrong++;
+    state.streak[w.sk] = 0;
+    btn.classList.add("bad");
+    buttons.find(b => b.textContent === w[a]).classList.add("ok");
+    $("q-feedback").style.color = "var(--bad)";
+    $("q-feedback").textContent = `${w.sk} — ${w.ua}`;
+    if (!state.mistakes.includes(w.sk)) state.mistakes.push(w.sk);
+    haptic("error");
+  }
+  save();
+  round.i++;
+  setTimeout(nextQuestion, ok ? 700 : 1700);
+}
+
+function finishRound() {
+  const total = round.right + round.wrong;
+  const pct = total ? Math.round(round.right / total * 100) : 0;
+  $("d-emoji").textContent = pct >= 90 ? "🏆" : pct >= 60 ? "🌷" : "💪";
+  $("d-title").textContent = pct >= 90 ? "Výborne!" : pct >= 60 ? "Dobre!" : "Ще трохи практики";
+  $("d-text").textContent = `Правильно ${round.right} з ${total} (${pct}%)`;
+  const n = mistakeWords().length;
+  $("d-review").textContent = `🔁 Повторити помилки (${n})`;
+  $("d-review").classList.toggle("hidden", !n);
+  $("d-again").classList.toggle("hidden", round.isReview);
+  show("done");
+}
+
+function goHome() { render(); show("main"); }
+$("q-back").onclick = () => round && round.i ? finishRound() : goHome();
+$("d-again").onclick = () => startRound(round.name, round.pool, false);
+$("d-review").onclick = () => startRound("Помилки", mistakeWords(), true);
+$("d-home").onclick = goHome;
+if (tg) tg.BackButton.onClick(() => $("quiz").classList.contains("hidden") ? goHome() : $("q-back").onclick());
+
+render();
+</script>
+</body>
+</html>
